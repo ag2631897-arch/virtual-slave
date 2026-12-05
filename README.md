@@ -1,8 +1,8 @@
 # Virtual Slave (`virtual-slave` / `agent`)
 
-A local-first terminal AI agent built in Python around **one core agent loop**, a **pluggable 40-tool registry**, a **strict code-enforced permission gate**, and a **stdlib AST coding & token-efficiency engine**.
+A local-first terminal AI agent built in Python around **one core agent loop**, a **pluggable 40-tool registry**, a **parallel multi-model ensemble & best-parts synthesis engine**, a **strict code-enforced permission gate**, and a **stdlib AST coding & token-efficiency engine**.
 
-Designed for a single developer working locally—covering senior-level codebase analysis & atomic multi-hunk editing, phased execution plans, documentation & brainstorming, web research, persistent Markdown memory, Gmail & Google Calendar integration, an isolated Playwright browser sandbox, and a hardened Docker virtual-desktop computer sandbox.
+Designed for a single developer working locally—covering multi-model parallel synthesis across any number of cloud/local models, senior-level codebase analysis & atomic multi-hunk editing, phased execution plans, documentation & brainstorming, web research, persistent Markdown memory, Gmail & Google Calendar integration, an isolated Playwright browser sandbox, and a hardened Docker virtual-desktop computer sandbox.
 
 ---
 
@@ -25,6 +25,10 @@ Designed for a single developer working locally—covering senior-level codebase
 ## Highlights
 
 - **Single Agent Loop (`src/agent/loop.py`)** — One unified loop handles streaming model responses, tool dispatch, phase-completion continuation, zero-loss stale-read/old-write context compaction, token accounting, consecutive-error circuit breaking, and turn limits.
+- **Multi-Model Parallel Ensemble & Best-Parts Synthesis (`src/agent/ensemble.py`)** — Run **any number of AI models simultaneously** across any mix of cloud and local providers (`--models` or `/ensemble`):
+  - **`synthesize` mode (default):** Queries all configured models concurrently via `ThreadPoolExecutor`, evaluates every output, and merges the best algorithms, edge-case guards, fixes, and explanations into ONE polished unified response—for both **final answers** (streamed live) and **code-writing tool calls** (`write_file`, `edit_file`, `patch_file`).
+  - **`best` mode:** Uses a compact low-token JSON judge vote to pick the single winning model output and tracks per-model win counters.
+  - **Smart fast paths & resilience:** Skips the judge completely (0 extra tokens) on identical text, majority tool-call consensus, or single surviving response; survives partial provider failures/rate limits; aggregates `TokenUsage` across all members and the judge; every synthesized/winning tool call still goes through the permission gate.
 - **Senior Coding Engine & Phased Feedback Loops**
   - **AST Code Intelligence (`code_intel.py`)**: `code_outline` generates compact symbol/signature/line-range maps; `analyze_code` statically flags syntax errors, nested loops, $O(n^2)$/$O(2^n)$ anti-patterns, cyclomatic complexity hotspots, and backend/security pitfalls—zero extra dependencies.
   - **Atomic Multi-Hunk Editing (`patch_file`)**: Apply 1–20 exact-match edits in a single tool call with one unified diff and instant inline Python syntax/complexity feedback after `write_file`, `edit_file`, and `patch_file`.
@@ -43,7 +47,7 @@ Designed for a single developer working locally—covering senior-level codebase
 - **Persistent Markdown Memory & Docs Workflow** — Human-readable files in `.agent/memory/` (`profile.md`, `preferences.md`, `projects/`, `topics/`) plus structured `docs/` maintenance (`docs/index.md`).
 - **Read-Only Research Sub-Agent (`run_research`)** — Spawns a non-recursive sub-loop wrapped in `CappedGate(max_tier=T0)` that cannot mutate parent plans or files and returns only a concise summary.
 - **Redacted JSONL Audit Log** — Every tool call logs timestamp, redacted args, tier, decision, duration, and status to `.agent/logs/YYYY-MM-DD.jsonl`.
-- **234 Offline Tests** — Deterministic `FakeModel`, `FakeHttp`, and `ScriptedConfirm` doubles cover loop behavior, coding engine, safety boundaries, tools, memory, sandboxes, and CLI UX with zero network calls.
+- **242 Offline Tests** — Deterministic `FakeModel`, `FakeHttp`, and `ScriptedConfirm` doubles cover loop behavior, multi-model parallel ensemble & synthesis, coding engine, safety boundaries, tools, memory, sandboxes, and CLI UX with zero network calls.
 
 ---
 
@@ -59,6 +63,7 @@ User (REPL / One-Shot CLI)
    src/agent/loop.py (Single loop, phase feedback, token compaction & stats)
          │
          ├──▶ model.py (Anthropic SDK + prompt caching + 15-provider OpenAI-compat)
+         ├──▶ ensemble.py (Parallel N-model fan-out, consensus fast-paths, best-parts synthesis)
          ├──▶ permissions.py (T0–T3 gate, path confinement, shell denylist)
          ├──▶ registry.py (JSON Schema validation + safe error wrapping)
          ├──▶ code_intel.py & plan.py (Stdlib AST analysis + phased task tracker)
@@ -127,6 +132,12 @@ virtual-slave "analyze src/agent/ for complexity hotspots and summarize the arch
 # Switch providers, models, or tool profiles
 virtual-slave --model groq/llama-3.3-70b-versatile --tool-profile coding
 virtual-slave --base-url http://localhost:1234/v1 --model local-model
+
+# Run multiple AI models simultaneously and merge the best parts (default: synthesize)
+virtual-slave --models anthropic/claude-sonnet-4-5,openai/gpt-4.1,gemini/gemini-2.5-pro,deepseek/deepseek-chat
+
+# Pick the single best output using a dedicated judge (mix cloud + local Ollama models)
+virtual-slave --models openai/gpt-4.1,groq/llama-3.3-70b-versatile,ollama/qwen2.5-coder:7b --ensemble-mode best --judge openai/gpt-4.1
 ```
 
 ### REPL Slash Commands
@@ -135,8 +146,9 @@ virtual-slave --base-url http://localhost:1234/v1 --model local-model
 | --- | --- |
 | `/help` | Show available slash commands |
 | `/model [spec]` | Show active model, list presets, `/model list`, or switch live (`provider/model`) |
+| `/ensemble [...]` | Manage parallel multi-model mode (`add`, `set`, `remove`, `mode synthesize\|best`, `judge`, `off`, or inspect win/synthesis stats) |
 | `/plan` | Show the current multi-phase execution checklist |
-| `/stats` | Show token usage, cache hits, and session telemetry |
+| `/stats` | Show token usage, cache hits, ensemble counters, and session telemetry |
 | `/tools` | List registered tools and their risk tiers |
 | `/memory` | Show loaded persistent memory and index |
 | `/docs` | Show `docs/index.md` and list docs |
@@ -150,6 +162,7 @@ virtual-slave --base-url http://localhost:1234/v1 --model local-model
 All configuration keys are strictly validated (unknown keys are rejected so secrets cannot hide in config). Key options include:
 
 - `provider`, `model`, `base_url`, `api_key_env`, `max_turns`, `max_tokens`
+- `ensemble_models` (list of 2+ `provider/model` specs to run in parallel), `ensemble_mode` (`"synthesize"` or `"best"`), `judge_model` (optional judge/synthesizer override)
 - `tool_profile` (`"auto"`, `"coding"`, `"all"`), `prompt_caching` (`true` by default)
 - `allowed_roots`, `protected_paths`, `auto_approve_tiers` (only `T0` / `T1`; `T2` & `T3` are rejected)
 - `memory_dir`, `log_dir`, `context_budget_chars`
@@ -163,7 +176,7 @@ See [`docs/spec.md`](docs/spec.md), [`docs/architecture.md`](docs/architecture.m
 ## Development & Testing
 
 ```bash
-# Run the full offline test suite (234 tests)
+# Run the full offline test suite (242 tests)
 pytest -q
 
 # Run linter
