@@ -17,7 +17,8 @@ One agent loop calls the model with the registered tool definitions. When the mo
 | config.py | Load and validate .agent/config.toml | Hold secrets |
 | memory.py | Load memory at startup, remember, recall, consolidate | Write outside .agent/memory/ |
 | tools/*.py | One module per capability group | Call each other or the model |
-| model.py | ModelClient interface, ModelReply, TokenUsage, AnthropicModel (with ephemeral prompt caching) and universal OpenAICompatModel (15 built-in presets + custom endpoints, live model listing, auto max_completion_tokens fallback, usage tracking) | Know about tools |
+| model.py | ModelClient interface, ModelReply, TokenUsage, AnthropicModel (with ephemeral prompt caching), universal OpenAICompatModel (15 built-in presets + custom endpoints, live model listing, auto max_completion_tokens fallback, usage tracking), and create_session_model factory | Know about tools |
+| ensemble.py | Parallel multi-model ModelClient (EnsembleModel) that fans out to N models concurrently via ThreadPoolExecutor, skips the judge on consensus/single-survivor, picks the winning candidate (best mode), or merges the best parts across answers and code-edit tool calls (synthesize mode) | Bypass the loop or permission gate |
 | context.py | ToolContext: config, working directory, HTTP client and other services passed to tools | Make permission decisions |
 | paths.py | The shared path check: resolve (symlinks, junctions, ".."), allowed_roots, protected_paths | Execute tools |
 | net.py | Standard-library HTTP client that blocks private addresses (also on redirects); HTML to text | Know about tools |

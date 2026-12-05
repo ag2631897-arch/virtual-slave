@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from agent import __version__
+from agent.ensemble import EnsembleRound
 from agent.loop import RunOutcome
 from agent.permissions import ConfirmRequest
 
@@ -135,8 +136,10 @@ def render_banner(
         lines.append(f" {styled_robot} {styled_word}")
     lines.append(rule)
     meta = f" {APP_NAME} v{__version__}  |  {provider}: {model}"
+    if len(meta) > 78:
+        meta = meta[:75] + "..."
     where = f" Workspace: {_fit_path(cwd)}"
-    tips = " Commands:  /help /model /plan /stats /tools /memory /docs /clear /exit"
+    tips = " Commands: /help /model /ensemble /plan /stats /tools /memory /clear"
     lines.append(pal.bold_white(meta))
     lines.append(pal.dim(where))
     lines.append(pal.dim(tips))
@@ -219,6 +222,24 @@ class TerminalUI:
                 preview = result.content[:300].replace("\n", " ")
                 ms = pal.dim(f"in {data['duration_ms']} ms:")
                 print(f"     {status} {ms} {preview}", flush=True)
+
+    def on_ensemble_round(self, info: EnsembleRound) -> None:
+        """Show a concise status line after a multi-model parallel round."""
+        self._break_line()
+        failed = info.total_count - info.ok_count
+        health = f"{info.ok_count}/{info.total_count} ok"
+        if failed:
+            health += f", {failed} failed"
+        if info.decision == "synthesized":
+            detail = f"synthesized via {info.judge_label}"
+        elif info.decision == "consensus":
+            detail = f"consensus ({info.reason}; 0 judge tokens)"
+        elif info.decision == "winner":
+            suffix = f" - {info.reason}" if info.reason else ""
+            detail = f"winner: {info.winner_label}{suffix}"
+        else:
+            detail = f"{info.decision}: {info.winner_label}"
+        print(self.palette.dim(f"  [ensemble {health} | {detail}]"), flush=True)
 
     def finish(self, outcome: RunOutcome) -> None:
         self._break_line()

@@ -2,7 +2,7 @@
 
 Rule: work only on the current phase. At the end, tick the checks, run pytest -q, report, and stop.
 
-Current phase: complete (Phases 0-7)
+Current phase: complete (Phases 0-8)
 
 ## Phase 0: Scaffold
 - [x] pyproject.toml with the anthropic SDK, pytest and ruff; src/agent/ package; tests/ folder
@@ -57,6 +57,14 @@ Current phase: complete (Phases 0-7)
 - [x] Token efficiency stack: Anthropic ephemeral prompt caching (`prompt_caching`), `TokenUsage` tracking across providers, dynamic `tool_profile` (`auto`/`coding`/`all`), zero-loss stale-read & old-write compaction in `trim_messages`, expanded skip dirs, ANSI-stripped head+tail shell compaction
 - [x] Senior backend/algorithmic system prompt (`prompt.py`), CLI `--tool-profile` / `--max-turns`, REPL `/plan` and `/stats`, and verbose telemetry
 - [x] Zero new third-party dependencies; full test suite and ruff lint pass
+
+## Phase 8: Multi-Model Parallel Ensemble & Best-Parts Synthesis
+- [x] `EnsembleModel` (`ensemble.py`) implementing `ModelClient` with concurrent `ThreadPoolExecutor` fan-out across any number of configured models (`N >= 2`) across any mix of providers
+- [x] `synthesize` mode merges the best algorithms, edge cases, and details from all candidates into one unified answer or optimal code-edit tool call (`write_file`/`edit_file`/`patch_file`), streaming the final synthesis live
+- [x] `best` mode uses a low-token JSON judge vote to select the single winning model output and track per-model win counters
+- [x] Token-saving fast paths skip the judge completely on identical text, majority tool-call consensus, or single healthy survivor; fault-tolerant against partial provider failures; aggregates `TokenUsage` across all members and judge
+- [x] Config keys (`ensemble_models`, `ensemble_mode`, `judge_model`), CLI flags (`--models`, `--ensemble-mode`, `--judge`), live REPL `/ensemble` management (`add`, `set`, `remove`, `mode`, `judge`, `off`), and compact UI round summaries
+- [x] Zero new third-party dependencies; permission gate enforced on every synthesized/winning tool call; full test suite and ruff lint pass
 
 ## Dependency log
 List each added dependency and why. Empty means none beyond Phase 0.

@@ -8,13 +8,15 @@ import os
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
 from agent.config import (
     DEFAULT_MODEL,
+    DEFAULT_PROVIDER,
     LOCAL_PROVIDERS,
     PROVIDER_DEFAULTS,
+    VALID_PROVIDERS,
     AgentConfig,
     parse_model_spec,
 )
@@ -687,4 +689,95 @@ def create_model(
         base_url=resolved_url,
         api_key=api_key,
         provider_name=provider,
+    )
+
+
+def create_model_for_spec(
+    base_config: AgentConfig,
+    spec: str,
+    *,
+    explicit_provider: bool = False,
+) -> tuple[str, ModelClient]:
+    """Instantiate one ModelClient from a 'provider/model', 'provider', or bare model spec."""
+    cleaned = spec.strip()
+    if not cleaned:
+        raise ModelConfigError("Model specification must not be empty.")
+    low = cleaned.lower()
+    if low in VALID_PROVIDERS:
+        preset = PROVIDER_DEFAULTS[low]
+        cfg = replace(
+            base_config,
+            provider=low,
+            model=preset["model"],
+            base_url=preset["base_url"],
+            api_key_env="",
+        )
+        client = create_model(cfg, explicit_provider=True, explicit_model=True)
+    else:
+        spec_provider, spec_model = parse_model_spec(cleaned)
+        if spec_provider is not None:
+            preset = PROVIDER_DEFAULTS[spec_provider]
+            cfg = replace(
+                base_config,
+                provider=spec_provider,
+                model=spec_model,
+                base_url=preset["base_url"],
+                api_key_env="",
+            )
+            client = create_model(cfg, explicit_provider=True, explicit_model=True)
+        else:
+            use_explicit = (
+                explicit_provider
+                or base_config.provider != DEFAULT_PROVIDER
+                or bool(base_config.base_url)
+            )
+            cfg = replace(base_config, model=cleaned)
+            client = create_model(cfg, explicit_provider=use_explicit, explicit_model=True)
+    resolved_provider = str(getattr(client, "provider_name", cfg.provider))
+    resolved_model = str(getattr(client, "model", cfg.model))
+    return (f"{resolved_provider}/{resolved_model}", client)
+
+
+def create_session_model(
+    config: AgentConfig,
+    *,
+    explicit_provider: bool = False,
+    explicit_model: bool = False,
+    on_round: Callable[[Any], None] | None = None,
+) -> ModelClient:
+    """Create either a single ModelClient or a parallel EnsembleModel from AgentConfig."""
+    specs = list(dict.fromkeys(s.strip() for s in config.ensemble_models if s.strip()))
+    if not specs:
+        return create_model(
+            config, explicit_provider=explicit_provider, explicit_model=explicit_model
+        )
+    if len(specs) == 1:
+        _, client = create_model_for_spec(config, specs[0], explicit_provider=explicit_provider)
+        return client
+
+    from agent.ensemble import EnsembleModel, ModelMember
+
+    members: list[ModelMember] = []
+    seen_labels: set[str] = set()
+    for spec in specs:
+        label, client = create_model_for_spec(config, spec, explicit_provider=explicit_provider)
+        if label not in seen_labels:
+            seen_labels.add(label)
+            members.append(ModelMember(label=label, client=client))
+    if len(members) == 1:
+        return members[0].client
+
+    judge_member: ModelMember | None = None
+    if config.judge_model.strip():
+        j_label, j_client = create_model_for_spec(
+            config, config.judge_model, explicit_provider=explicit_provider
+        )
+        existing = next((m for m in members if m.label == j_label), None)
+        judge_member = existing if existing is not None else ModelMember(j_label, j_client)
+
+    return EnsembleModel(
+        members,
+        mode=config.ensemble_mode,
+        judge=judge_member,
+        on_round=on_round,
     )

@@ -37,6 +37,10 @@ VALID_SANDBOX_NETWORKS: frozenset[str] = frozenset({"none", "bridge"})
 DEFAULT_TOOL_PROFILE = "auto"
 VALID_TOOL_PROFILES: frozenset[str] = frozenset({"auto", "coding", "all"})
 DEFAULT_PROMPT_CACHING = True
+DEFAULT_ENSEMBLE_MODELS: tuple[str, ...] = ()
+DEFAULT_ENSEMBLE_MODE = "synthesize"
+VALID_ENSEMBLE_MODES: frozenset[str] = frozenset({"synthesize", "best"})
+DEFAULT_JUDGE_MODEL = ""
 
 _ENV_VAR_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -141,6 +145,9 @@ VALID_CONFIG_KEYS: frozenset[str] = frozenset(
         "sandbox_network",
         "tool_profile",
         "prompt_caching",
+        "ensemble_models",
+        "ensemble_mode",
+        "judge_model",
     }
 )
 ALLOWED_AUTO_APPROVE_TIERS: frozenset[str] = frozenset({"T0", "T1"})
@@ -173,6 +180,9 @@ class AgentConfig:
     sandbox_network: str = DEFAULT_SANDBOX_NETWORK
     tool_profile: str = DEFAULT_TOOL_PROFILE
     prompt_caching: bool = DEFAULT_PROMPT_CACHING
+    ensemble_models: tuple[str, ...] = DEFAULT_ENSEMBLE_MODELS
+    ensemble_mode: str = DEFAULT_ENSEMBLE_MODE
+    judge_model: str = DEFAULT_JUDGE_MODEL
 
 
 def parse_model_spec(spec: str) -> tuple[str | None, str]:
@@ -396,6 +406,18 @@ def load_config(
             f"Config key 'tool_profile' must be one of {sorted(VALID_TOOL_PROFILES)}."
         )
     prompt_caching = _validate_bool(data, "prompt_caching", DEFAULT_PROMPT_CACHING)
+    ensemble_models = tuple(
+        item.strip()
+        for item in _validate_str_list(data, "ensemble_models", DEFAULT_ENSEMBLE_MODELS)
+    )
+    ensemble_mode = _validate_str(data, "ensemble_mode", DEFAULT_ENSEMBLE_MODE).strip().lower()
+    if ensemble_mode not in VALID_ENSEMBLE_MODES:
+        raise ConfigError(
+            f"Config key 'ensemble_mode' must be one of {sorted(VALID_ENSEMBLE_MODES)}."
+        )
+    judge_model = _validate_str(
+        data, "judge_model", DEFAULT_JUDGE_MODEL, allow_empty=True
+    ).strip()
 
     return AgentConfig(
         model=model,
@@ -417,4 +439,7 @@ def load_config(
         sandbox_network=sandbox_network,
         tool_profile=tool_profile,
         prompt_caching=prompt_caching,
+        ensemble_models=ensemble_models,
+        ensemble_mode=ensemble_mode,
+        judge_model=judge_model,
     )
