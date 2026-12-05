@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability?
+    url: https://github.com/ag2631897-arch/virtual-slave/blob/main/SECURITY.md
+    about: Please review SECURITY.md instead of posting security issues publicly.
+  - name: Engineering Docs & Specs
+    url: https://github.com/ag2631897-arch/virtual-slave/blob/main/docs/spec.md
+    about: Check docs/spec.md, docs/architecture.md, and docs/tools.md for design details.

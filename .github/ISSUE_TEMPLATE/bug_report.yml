@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug, unexpected tool behavior, or crash in Virtual Slave
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for spotting an issue! Please make sure you **never paste API keys, `.env` contents, or OAuth tokens** here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen instead.
+      placeholder: Running `virtual-slave --models ...` failed with...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Exact CLI command, REPL prompt, or test case.
+      placeholder: |
+        1. Run `virtual-slave ...`
+        2. Enter prompt `...`
+        3. Observe error
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, and active model provider(s).
+      placeholder: Windows 11 / Python 3.12 / anthropic + ollama
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted output or traceback
+      description: Paste any relevant terminal output or redacted `.agent/logs/` snippet.
+      render: text

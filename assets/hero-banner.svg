@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="Virtual Slave — Local-First Terminal AI Agent">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="50%" stop-color="#0D1426"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+
+    <radialGradient id="glowCyan" cx="22%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowMagenta" cx="14%" cy="42%" r="32%">
+      <stop offset="0%" stop-color="#E879F9" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#E879F9" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowGold" cx="82%" cy="62%" r="40%">
+      <stop offset="0%" stop-color="#FACC15" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="titleCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+
+    <linearGradient id="titleGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="60%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#FB923C"/>
+    </linearGradient>
+
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E879F9" stop-opacity="0.65"/>
+      <stop offset="48%" stop-color="#38BDF8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FACC15" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="robotGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F0ABFC"/>
+      <stop offset="100%" stop-color="#C026D3"/>
+    </linearGradient>
+
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#334155" stroke-opacity="0.18" stroke-width="1"/>
+    </pattern>
+
+    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="cardClip">
+      <rect x="8" y="8" width="1184" height="364" rx="22"/>
+    </clipPath>
+
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .sans { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .float-bot { animation: floatBot 3.6s ease-in-out infinite; }
+      .blink-eye { animation: blinkEye 4.8s ease-in-out infinite; transform-origin: center; }
+      .cursor-blink { animation: blinkCursor 1.05s steps(2, start) infinite; }
+      .pulse-dot { animation: pulseDot 2.2s ease-in-out infinite; }
+      @keyframes floatBot {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-7px); }
+      }
+      @keyframes blinkEye {
+        0%, 44%, 48%, 100% { opacity: 1; }
+        46% { opacity: 0.12; }
+      }
+      @keyframes blinkCursor {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 0.95; }
+        50% { opacity: 0.35; }
+      }
+    </style>
+  </defs>
+
+  <!-- Outer card -->
+  <g clip-path="url(#cardClip)">
+    <rect x="8" y="8" width="1184" height="364" rx="22" fill="url(#bgGrad)"/>
+    <rect x="8" y="8" width="1184" height="364" fill="url(#grid)"/>
+    <rect x="8" y="8" width="1184" height="364" fill="url(#glowCyan)"/>
+    <rect x="8" y="8" width="1184" height="364" fill="url(#glowMagenta)"/>
+    <rect x="8" y="8" width="1184" height="364" fill="url(#glowGold)"/>
+
+    <!-- Top macOS-style subtle window bar -->
+    <rect x="8" y="8" width="1184" height="42" fill="#0B1222" fill-opacity="0.88"/>
+    <line x1="8" y1="50" x2="1192" y2="50" stroke="#1E293B" stroke-width="1"/>
+    <circle cx="38" cy="29" r="6" fill="#EF4444"/>
+    <circle cx="58" cy="29" r="6" fill="#F59E0B"/>
+    <circle cx="78" cy="29" r="6" fill="#22C55E"/>
+
+    <text x="600" y="33" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="600" class="mono">
+      virtual-slave — local-first terminal AI agent • v0.1.0
+    </text>
+
+    <!-- Live status pill top right -->
+    <rect x="975" y="17" width="194" height="24" rx="12" fill="#0F172A" stroke="#22C55E" stroke-opacity="0.55" stroke-width="1"/>
+    <circle cx="992" cy="29" r="4" fill="#4ADE80" class="pulse-dot"/>
+    <text x="1004" y="33" fill="#86EFAC" font-size="11.5" font-weight="600" class="mono">
+      242 TESTS • RUFF CLEAN
+    </text>
+
+    <!-- Decorative right-side code telemetry lines -->
+    <g opacity="0.16" class="mono" font-size="11" fill="#94A3B8">
+      <text x="952" y="84">ensemble.fan_out(n=4)</text>
+      <text x="952" y="102">gate.check(tier="T1") -&gt; diff</text>
+      <text x="952" y="120">ast.analyze_code() -&gt; O(n)</text>
+      <text x="952" y="138">sandbox.network = "none"</text>
+    </g>
+
+    <!-- Robot Mascot Badge (Left) -->
+    <g class="float-bot">
+      <!-- Halo ring -->
+      <circle cx="152" cy="196" r="96" fill="#0F172A" fill-opacity="0.72" stroke="url(#borderGrad)" stroke-width="2"/>
+      <circle cx="152" cy="196" r="84" fill="none" stroke="#E879F9" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="5 6"/>
+
+      <!-- Antenna -->
+      <line x1="152" y1="126" x2="152" y2="108" stroke="#E879F9" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="152" cy="104" r="6" fill="#38BDF8" filter="url(#neonGlow)" class="pulse-dot"/>
+
+      <!-- Ears -->
+      <rect x="86" y="154" width="12" height="28" rx="5" fill="#C026D3"/>
+      <rect x="206" y="154" width="12" height="28" rx="5" fill="#C026D3"/>
+
+      <!-- Robot Head -->
+      <rect x="96" y="128" width="112" height="80" rx="20" fill="#131C31" stroke="url(#robotGrad)" stroke-width="3.5"/>
+
+      <!-- Visor -->
+      <rect x="108" y="142" width="88" height="36" rx="10" fill="#070B14" stroke="#334155" stroke-width="1.5"/>
+
+      <!-- Eyes [o] [o] -->
+      <g class="blink-eye" filter="url(#neonGlow)">
+        <rect x="120" y="150" width="24" height="20" rx="5" fill="#22D3EE" fill-opacity="0.16" stroke="#38BDF8" stroke-width="2"/>
+        <circle cx="132" cy="160" r="4.5" fill="#38BDF8"/>
+        <rect x="160" y="150" width="24" height="20" rx="5" fill="#22D3EE" fill-opacity="0.16" stroke="#38BDF8" stroke-width="2"/>
+        <circle cx="172" cy="160" r="4.5" fill="#38BDF8"/>
+      </g>
+
+      <!-- Happy Smile -->
+      <path d="M 134 191 Q 152 203 170 191" fill="none" stroke="#FACC15" stroke-width="3.2" stroke-linecap="round"/>
+
+      <!-- Neck & Torso -->
+      <rect x="140" y="208" width="24" height="10" rx="3" fill="#475569"/>
+      <rect x="114" y="218" width="76" height="44" rx="14" fill="#131C31" stroke="url(#robotGrad)" stroke-width="3"/>
+      <!-- Chest LEDs ::: -->
+      <circle cx="134" cy="240" r="4" fill="#E879F9"/>
+      <circle cx="152" cy="240" r="4" fill="#38BDF8"/>
+      <circle cx="170" cy="240" r="4" fill="#FACC15"/>
+      <!-- Mini arms -->
+      <path d="M 114 232 L 96 244" stroke="#E879F9" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 190 232 L 208 244" stroke="#E879F9" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Main Title & Tagline -->
+    <g transform="translate(286, 102)">
+      <text x="0" y="54" font-size="62" font-weight="900" letter-spacing="3" class="sans">
+        <tspan fill="url(#titleCyan)">VIRTUAL</tspan>
+        <tspan fill="#334155" dx="10">/</tspan>
+        <tspan fill="url(#titleGold)" dx="10">SLAVE</tspan>
+      </text>
+
+      <text x="2" y="92" fill="#E2E8F0" font-size="20" font-weight="600" class="sans">
+        One loop. Forty tools. Infinite models debating in parallel — while your code holds the leash.
+      </text>
+
+      <text x="2" y="120" fill="#94A3B8" font-size="14.5" class="sans">
+        Local-first Python AI agent with Multi-Model Best-Parts Synthesis, Stdlib AST Intelligence, and a T0–T3 Permission Gate.
+      </text>
+
+      <!-- Feature Pills Row -->
+      <g transform="translate(0, 144)" class="mono" font-size="12" font-weight="700">
+        <rect x="0" y="0" width="168" height="30" rx="8" fill="#162033" stroke="#38BDF8" stroke-opacity="0.55"/>
+        <text x="84" y="19.5" text-anchor="middle" fill="#7DD3FC">N-MODEL ENSEMBLE</text>
+
+        <rect x="180" y="0" width="144" height="30" rx="8" fill="#162033" stroke="#E879F9" stroke-opacity="0.55"/>
+        <text x="252" y="19.5" text-anchor="middle" fill="#F0ABFC">40 BUILT-IN TOOLS</text>
+
+        <rect x="336" y="0" width="152" height="30" rx="8" fill="#162033" stroke="#FACC15" stroke-opacity="0.55"/>
+        <text x="412" y="19.5" text-anchor="middle" fill="#FDE047">T0-T3 SAFETY GATE</text>
+
+        <rect x="500" y="0" width="148" height="30" rx="8" fill="#162033" stroke="#4ADE80" stroke-opacity="0.55"/>
+        <text x="574" y="19.5" text-anchor="middle" fill="#86EFAC">15+ AI PROVIDERS</text>
+
+        <rect x="660" y="0" width="168" height="30" rx="8" fill="#162033" stroke="#818CF8" stroke-opacity="0.55"/>
+        <text x="744" y="19.5" text-anchor="middle" fill="#C7D2FE">CLOSED SANDBOXES</text>
+      </g>
+
+      <!-- Interactive-looking terminal command bar -->
+      <g transform="translate(0, 194)">
+        <rect x="0" y="0" width="844" height="44" rx="10" fill="#060A13" stroke="#1E293B" stroke-width="1.5"/>
+        <text x="16" y="27" font-size="13.5" class="mono"><tspan fill="#38BDF8" font-weight="700">virtual-slave&gt;</tspan><tspan fill="#E2E8F0"> --models </tspan><tspan fill="#F0ABFC">anthropic/claude</tspan><tspan fill="#64748B">,</tspan><tspan fill="#7DD3FC">openai/gpt-4.1</tspan><tspan fill="#64748B">,</tspan><tspan fill="#FDE047">gemini/2.5-pro</tspan><tspan fill="#64748B">,</tspan><tspan fill="#86EFAC">ollama/qwen</tspan></text>
+        <rect x="816" y="13" width="9" height="18" rx="2" fill="#38BDF8" class="cursor-blink"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Crisp Gradient Outer Border -->
+  <rect x="8" y="8" width="1184" height="364" rx="22" fill="none" stroke="url(#borderGrad)" stroke-width="1.8"/>
+</svg>

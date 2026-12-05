@@ -1,0 +1,34 @@
+name: Feature / Tool Request
+description: Propose a new tool, model provider preset, or enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for a new tool, provider preset, or workflow upgrade? Remember Virtual Slave's golden rule: **one agent loop, pluggable tools, strict T0–T3 permissions**.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the workflow or pain point you'd like Virtual Slave to handle.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Suggest a tool name/tier (`T0`–`T2`), CLI flag, or UX improvement.
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Expected risk tier (if proposing a tool)
+      options:
+        - Not a tool / N/A
+        - T0 — Read-only (no confirmation)
+        - T1 — Scoped write (unified diff confirmation)
+        - T2 — Shell / external / interactive (always confirm)
+    validations:
+      required: false
