@@ -6,6 +6,22 @@ Designed for a single developer working locally—covering senior-level codebase
 
 ---
 
+## Screenshots
+
+### CLI Banner, 40 Registered Tools & 15 Model Providers
+![Virtual Slave CLI Banner and Tools](assets/screenshots/01_banner_and_40_tools.png)
+
+### AST Coding Engine & Code-Enforced Permission Gate (`T1` Diff + `T2` Shell)
+![AST Coding Engine and Permission Gate](assets/screenshots/02_permission_gate_and_diff.png)
+
+### Offline Verification Suite (`234 passed`, `ruff` Clean) & Safety Invariants
+![Offline Test Suite and Safety Invariants](assets/screenshots/03_tests_and_safety_invariants.png)
+
+### Live Terminal Session Summarizing the Repository
+![Live Terminal Session](assets/screenshots/04_live_repo_summary.png)
+
+---
+
 ## Highlights
 
 - **Single Agent Loop (`src/agent/loop.py`)** — One unified loop handles streaming model responses, tool dispatch, phase-completion continuation, zero-loss stale-read/old-write context compaction, token accounting, consecutive-error circuit breaking, and turn limits.
